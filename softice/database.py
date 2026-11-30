@@ -481,10 +481,15 @@ class CDataBase:
         return self.AsyncSessionLocal
 
 
-    def query_data(self, model_class):  # не указываем тип возвращаемого класса
+    def query_data(self, model_class, model_class_second = None):  # не указываем тип возвращаемого класса
         """Просто возвращает select для model_class. Без сессии, без execute."""
 
-        return select(model_class)
+        if model_class_second:
+
+            return select(model_class, model_class_second)
+        else:
+
+            return select(model_class)
 
 
     async def wipe_table(self, model_class) -> bool:

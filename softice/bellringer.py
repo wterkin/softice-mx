@@ -66,10 +66,14 @@ class CBellRinger(basis.CBasis):
             elif word_list[0] in COMMANDS[RING_GROUP]:
 
                 player_list = await self.get_active_user_list(proom_id)
+                # rint(f"BR *** br {player_list=}")
                 for player in player_list:
 
-                    # rint(player[0])
-                    players.append(player[0])
+                    # rint(f"BR *** br {player=}")
+                    #print(f"BR *** br {player.fsilence=}")
+                    if not player[1]:
+
+                        players.append(player[0])
                 if players:
 
                     answer = ", ".join(players) + " Подъём, банда! "
@@ -144,16 +148,19 @@ class CBellRinger(basis.CBasis):
 
             # rint(f" BellRinger *** gaul *** {room_id=} ")
             # sel = base.query_data(db.CStat.userid, db.CUser.fname)
-            sel = base.query_data(db.CUser.fusername)
+            # sel = base.query_data(db.CUser.fusername)
+            sel = base.query_data(db.CUser.fusername, db.CStat.silence)
             sel = sel.join(db.CStat)
             sel = sel.where(db.CStat.roomid==room_id)
-            sel = sel.where(db.CStat.silence is False)
+            # sel = sel.where(db.CStat.userid==db.CUser.id)
+            # sel = sel.where(db.CStat.silence is False)
             sess = await base.get_session()
             async with sess() as session:
 
                 res = await session.execute(sel)
                 result = res.all()
                 # rint(f" BellRinger *** gaul *** {result=} ")
+                # rint(f"BR *** gaul {=}")
         return result
 
 
