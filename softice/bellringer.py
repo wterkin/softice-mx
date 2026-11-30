@@ -55,6 +55,7 @@ class CBellRinger(basis.CBasis):
 
         answer: str = ""
         player_list: list
+        players: list = []
         word_list: list = self.parse_input(pmessage_text)
         if self.can_process_command(proom_name, pmessage_text):
 
@@ -65,14 +66,35 @@ class CBellRinger(basis.CBasis):
             elif word_list[0] in COMMANDS[RING_GROUP]:
 
                 player_list = await self.get_active_user_list(proom_id)
-                answer = ", ".join(player_list) + " Подъём, банда! "
+                for player in player_list:
+
+                    # rint(player[0])
+                    players.append(player[0])
+                if players:
+
+                    answer = ", ".join(players) + " Подъём, банда! "
             elif word_list[0] in COMMANDS[QUIET_GROUP]:
 
                 # *** Отключаем товарищу звон
-                pass
+                user_id = self.statistic.get_user_id(puser_name)
+                sel = self.statistic.database.query_data(db.CUser)
+                sel = sel.where(db.CUser.id==user_id)
+                sess = await self.statistic.database.get_session()
+                if sess:
+
+                    async with sess() as session:
+
+                        value = await session.execute(sel)
+                        user = value.scalar_one_or_none()
+                        if user is not None:
+
+                            active_date = user.fupdated + dtime.timedelta(days=8)
+                            user.fupdated = active_date
+                            self.statistic.database.commit_changes(user)
+
         if answer:
 
-            print(f"BellRinger отвечает: {answer[self.OUT_MSG_LOG_LEN]}")
+            print(f"BellRinger отвечает: {answer[:basis.OUT_MSG_LOG_LEN]}")
         return answer
 
 
@@ -116,20 +138,22 @@ class CBellRinger(basis.CBasis):
            активны в течении последней недели"""
         result: list = []
         base = self.statistic.database
-        week_date = dt.now - dtime.timedelta(days=7)
+        # week_date = dt.now() - dtime.timedelta(days=7)
         room_id = await self.statistic.get_room_id(pmx_room_id)
-        if room_id != self.statistic.ERROR_CODE:
+        if room_id != statistic.ERROR_CODE:
 
-            sel = base.query_data(db.CStat.userid)
+            # rint(f" BellRinger *** gaul *** {room_id=} ")
+            # sel = base.query_data(db.CStat.userid, db.CUser.fname)
+            sel = base.query_data(db.CUser.fusername)
+            sel = sel.join(db.CStat)
             sel = sel.where(db.CStat.roomid==room_id)
-            sel = sel.where(db.CStat.fupdated>=week_date)
             sel = sel.where(db.CStat.silence is False)
             sess = await base.get_session()
             async with sess() as session:
 
                 res = await session.execute(sel)
                 result = res.all()
-                print(result)
+                # rint(f" BellRinger *** gaul *** {result=} ")
         return result
 
 

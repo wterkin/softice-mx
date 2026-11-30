@@ -395,12 +395,12 @@ class CStarGazer(basis.CBasis):
                 today: dtime.date = dtime.date.today()
                 newyear: dtime.date = dtime.date(today.year, 12, 31)
                 delta: dtime.timedelta = newyear - today
-                # print(delta.days + 1)
+                # rint(delta.days + 1)
                 answer = f"До Нового года осталось {delta.days+1} дней."
             else:
 
                 answer = self.calc_difference(word_list)
-                # print("***********************", answer)
+                # rint("***********************", answer)
         if answer:
 
             print(f"Stargazer answers: {answer[:basis.OUT_MSG_LOG_LEN]}")

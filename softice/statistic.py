@@ -227,7 +227,8 @@ class CStatistic(basis.CBasis):
                                  f"{0 if stat.images is None else stat.images} фоток, " \
                                  f"{0 if stat.audios is None else stat.audios} аудио и " \
                                  f"{0 if stat.videos is None else stat.videos} видео," \
-                                 f"{0 if stat.files is None else stat.files} файлов"
+                                 f"{0 if stat.files is None else stat.files} файлов " \
+                                 f"{'-' if stat.silence is True else '+'}"
         return answer
 
 
@@ -411,6 +412,9 @@ class CStatistic(basis.CBasis):
             elif isinstance(pevent, RoomMessageFile):
 
                 user_stat.files += 1
+            print(f"Stat ** {user_stat.silence}")
+            user_stat.silence = False
+            print(f"Stat ** {user_stat.silence}")
             await self.database.commit_changes(user_stat)
             result = True
         return result
