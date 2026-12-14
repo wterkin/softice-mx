@@ -72,6 +72,8 @@ class CTestStarGazer(TestCase):
 
     def test_stargazer(self):
 
+        result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!день"))
+        self.assertEqual(result, "")
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!кукабарра"))
         self.assertEqual(result, "")
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!календарь"))
@@ -80,6 +82,7 @@ class CTestStarGazer(TestCase):
         self.assertIn("20.04.2025", result)
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!пасха в этом году"))
         self.assertIn("Невозможно рассчитать", result)
+
         now_date: dtime.date = dtime.date.today()
         if now_date.day == 1 and now_date.month == 1:
 

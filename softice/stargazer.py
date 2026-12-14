@@ -339,6 +339,10 @@ class CStarGazer(basis.CBasis):
         year: int
         now_date: dtime.date = dtime.date.today()
         today: str
+        print(f"*** Stargazer ** sg ** {word_list=}")
+        print(f"*** Stargazer ** sg ** {COMMANDS[DAY_GROUP]=}")
+
+
         if self.can_process_command(proom_name, pmessage_text):
 
             # *** Возможно, запросили меню.
@@ -374,12 +378,15 @@ class CStarGazer(basis.CBasis):
             elif word_list[0] in COMMANDS[DAY_GROUP]:
 
                 today = f"{now_date.day:02}/{now_date.month:02}"
+                # print(f"*** Stargazer ** sg ** {today=}")
                 jul_greg_delta = dtime.timedelta(days=JUL_GREG_CALENDAR_DIFF)
                 jul_now_date: dtime.date = now_date - jul_greg_delta
+                # print(f"*** Stargazer ** sg ** {jul_now_date=}")
                 answer = "Сегодня " + now_date.strftime("%d %B %Y") + \
                          " г., по старому стилю " + jul_now_date.strftime("%d %B %Y") + " г. "
                 answer += await self.search_in_calendar(CHURCH_CALENDAR, today)
                 answer += " " + self.additional_info(now_date)
+                # print(f"*** Stargazer ** sg ** {answer=}")
             elif word_list[0] in COMMANDS[NOW_GROUP]:
 
                 gregorian_date: dtime.date = dtime.datetime.now()
@@ -419,8 +426,11 @@ class CStarGazer(basis.CBasis):
 
         calendar: list = await self.load_from_file_async(self.data_path + pcalendar)
         answer: str = ""
+
         for item in calendar:
 
+            # print(f"*** Stargazer ** sg ** {item[:5]=}")
+            # print(f"*** Stargazer ** sg ** {ptoday=}")
             if item[:5] == ptoday:
 
                 answer += item[6:] + "\n"

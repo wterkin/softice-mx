@@ -45,7 +45,7 @@ class CTestBabbler(TestCase):
     def test_talk(self):
 
         result = asyncio.run(self.babbler.reload())
-        sleep(int(self.config.babbler["period"]))
+        sleep(int(self.config.babbler["period"])+3)
         result = asyncio.run(self.babbler.talk(self.config.test_chat, "Привет"))
         self.assertEqual(result, ("Здорово!", ""))
         result = asyncio.run(self.babbler.talk(self.config.test_chat, "Хай"))

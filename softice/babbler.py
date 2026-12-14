@@ -44,6 +44,7 @@ AT_CHAR: str = "@"
 DELIMITER: str = "//"
 QUIET_TIME: int = 7  # min
 MAX_QUIET_TIME: int = 15  # min
+
 class CBabbler(basis.CBasis):
     """Класс болтуна."""
 
@@ -167,12 +168,15 @@ class CBabbler(basis.CBasis):
 
         if self.is_enabled(proom_name, UNIT_ID):
 
+            # rint("*** CBabbler ** talk * 01")
             # *** Заданный период времени с последней фразы прошел?
             minutes: float = (datetime.now() - self.last_phrase_time).total_seconds() / \
                                 int(self.config.babbler[BABBLER_PERIOD_KEY])
             if minutes > 1:
 
+                # rint("*** CBabbler ** talk * 02")
                 answer, file_name = await self.think(pmessage)
+                # rint(f"*** CBabbler ** talk * {answer}")
             if answer:
 
                 print(f"> Babbler отвечает: {answer[:basis.OUT_MSG_LOG_LEN]}...")
