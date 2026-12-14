@@ -73,7 +73,7 @@ class CTestStarGazer(TestCase):
     def test_stargazer(self):
 
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!день"))
-        self.assertEqual(result, "")
+        self.assertIn("по старому стилю", result)
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!кукабарра"))
         self.assertEqual(result, "")
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!календарь"))
@@ -92,8 +92,11 @@ class CTestStarGazer(TestCase):
 
             result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!дата"))
             self.assertIn(f"В этот день", result)
-        sample_date_str: str = "19.07.1980"
-        sample_date = dt.strptime(sample_date_str, stargazer.RUSSIAN_DATE_FORMAT).date()
+
+        now_date: datetime.datetime = datetime.now()
+        prev_date: datetime.datetime = now_date - datetime.timedelta(years=3)
+        # sample_date_str: str = "19.07.1980"
+        # sample_date = dt.strptime(sample_date_str, stargazer.RUSSIAN_DATE_FORMAT).date()
         difference: dt.timedelta = dt.now().date() - sample_date
         self.assertEqual(self.stargazer.calc_difference(["yr",sample_date_str]),
                          f"C указанной даты прошло {self.stargazer.get_diff_in_years(difference): } лет")

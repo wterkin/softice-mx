@@ -339,9 +339,8 @@ class CStarGazer(basis.CBasis):
         year: int
         now_date: dtime.date = dtime.date.today()
         today: str
-        print(f"*** Stargazer ** sg ** {word_list=}")
-        print(f"*** Stargazer ** sg ** {COMMANDS[DAY_GROUP]=}")
-
+        # rint(f"*** Stargazer ** sg ** {word_list=}")
+        # rint(f"*** Stargazer ** sg ** {COMMANDS[DAY_GROUP]=}")
 
         if self.can_process_command(proom_name, pmessage_text):
 
