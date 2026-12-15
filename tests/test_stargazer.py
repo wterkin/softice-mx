@@ -6,6 +6,8 @@ from softice import stargazer
 import datetime as dtime
 from datetime import datetime as dt
 
+DAYS_IN_YEAR: float = 365.2425
+
 class CTestStarGazer(TestCase):
 
     def setUp(self) -> None:
@@ -95,12 +97,14 @@ class CTestStarGazer(TestCase):
             self.assertIn(f"В этот день", result)
 
         now_date: dtime.datetime = dt.now()
-        prev_date: dtime.datetime = now_date - dtime.timedelta(years=3)
-        # sample_date_str: str = "19.07.1980"
-        # sample_date = dt.strptime(sample_date_str, stargazer.RUSSIAN_DATE_FORMAT).date()
-        difference: dt.timedelta = dt.now().date() - sample_date
-        self.assertEqual(self.stargazer.calc_difference(["yr",sample_date_str]),
-                         f"C указанной даты прошло {self.stargazer.get_diff_in_years(difference): } лет")
+        prev_date: dtime.datetime = now_date - dtime.timedelta(days=int(3*DAYS_IN_YEAR))
+        prev_date_str: str = dt.strftime(prev_date, stargazer.RUSSIAN_DATE_FORMAT)
+        difference: dt.timedelta = now_date.date() - prev_date.date()
+        #float_years: float = difference.days() * DAYS_IN_YEAR
+        #years = int(float_years)
+        years: int = int(difference.days // DAYS_IN_YEAR)
+        self.assertEqual(self.stargazer.calc_difference(["yr", prev_date_str]),
+                         f"C указанной даты прошло  {years} лет")
         self.assertEqual(self.stargazer.calc_difference(["yr"]), "А дата где?")
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!сейчас"))
         self.assertIn("от сотворения мира", result)
