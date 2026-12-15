@@ -24,7 +24,6 @@ DESCRIPTIONS: tuple = ( (f"{', '.join(COMMANDS[RING_GROUP])} :"
 
 
 UNIT_ID: str = "bellringer"
-# MAFIA_CHANNELS: list = ["Асы мафии", "TestPlace"]
 
 class CBellRinger(basis.CBasis):
     """Класс звонаря."""
@@ -36,7 +35,6 @@ class CBellRinger(basis.CBasis):
             "Пропущен параметр <pconfig> !"
         super().__init__(pconfig)
         self.statistic: statistic.CStatistic = pstatistic
-        # self.data_path = pdata_path + BELLRINGER_FOLDER
 
 
     async def bellringer(self, proom_name: str, proom_id: str, puser_name: str,

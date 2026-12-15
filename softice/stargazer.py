@@ -2,6 +2,7 @@
 # @author: Andrey Pakhomenkov pakhomenkov dog mail.ru
 """Модуль звездочёта."""
 
+# import subprocess as sub
 import datetime as dtime
 from datetime import datetime as dt
 import locale
@@ -23,20 +24,21 @@ DAYS_GROUP: int = 6
 HOURS_GROUP: int = 7
 MINUTES_GROUP: int = 8
 SECONDS_GROUP: int = 9
-HINT_GROUP: int = 10
+MONTH_GROUP: int = 10
+HINT_GROUP: int = 11
 
-COMMANDS: tuple = (("пасха", "easter"),
-                   ("дата", "date"),
-                   ("день", "day"),
-                   ("сейчас", "сч"),
+COMMANDS: tuple = (("пасха", "пх", "easter", "ea"),
+                   ("дата", "дт", "date", "dt"),
+                   ("день", "дн", "day", "dy"),
+                   ("сейчас", "сч", "now", "nw"),
                    ("новыйгод", "newyear", "нг", "ny"),
                    ("лет", "years", "лт", "yr"),
                    ("дней", "days", "дн", "dy"),
                    ("часов", "hours", "чс", "hr"),
                    ("минут", "minutes", "мин", "min"),
                    ("секунд", "seconds", "сек", "sec"),
+                   # ("месяц", "мц", "month", "mt"),
                    ("календарь", "calendar", "кл", "cl")
-
                   )
 
 DESCRIPTIONS: tuple = ((f"{', '.join(COMMANDS[EASTER_GROUP])} [год] - "
@@ -218,19 +220,19 @@ class CStarGazer(basis.CBasis):
         answer_part: str
         answer: str = ""
         difference: dtime.timedelta
-        target_date: dtime.date = None 
-        print(pcommands)
-        print(len(pcommands))
+        target_date: dtime.date = None
+        # print(pcommands)
+        # print(len(pcommands))
         if len(pcommands) > 1:
 
             try:
-                
+
                 target_date = dt.strptime(pcommands[1], RUSSIAN_DATE_FORMAT).date()
-            except ValueError as e:            
+            except ValueError:
 
                 answer = f"Плохой формат даты: {pcommands[1]}"
                 print(answer)
-            if target_date:    
+            if target_date:
 
                 now_date: dtime.date = dt.now().date()
                 if target_date>now_date:
@@ -254,8 +256,7 @@ class CStarGazer(basis.CBasis):
                                " часов")
                 if pcommands[0] in COMMANDS[MINUTES_GROUP]:
 
-                    answer = (f"{answer_part} {int(difference.total_seconds() / SECONDS_IN_MINUTE): }"
-                               " минут")
+                    answer = f"{answer_part} {int(difference.total_seconds()    / SECONDS_IN_MINUTE): } минут"
                 if pcommands[0] in COMMANDS[SECONDS_GROUP]:
 
                     answer = f"{answer_part} {difference.total_seconds(): } секунд"
@@ -300,11 +301,12 @@ class CStarGazer(basis.CBasis):
     # pylint: disable=pointless-string-statement
     """
     def print_month(self):
+        на вдс нет программы cal!
         ""Выводит календарь на текущий месяц, используя команду cal линукса.""
 
-        now_date: date = date.today()
+        now_date: dt.date = dtime.date.today() # dtime.date.today()
         this_day: str = str(now_date.day)
-        result = sub.run(["cal","-mv"], stdout=sub.PIPE)
+        result = sub.run(["cal","-mv"], stdout=sub.PIPE, check=False)
         answer = result.stdout.decode("utf-8") # .strip()
         lines: list = answer.split("\n")
         days: list
@@ -333,8 +335,6 @@ class CStarGazer(basis.CBasis):
                     lines[lindex+1] = " ".join(days)
         return "\n".join(lines)
     """
-
-
 
     async def stargazer(self, proom_name: str, pmessage_text: str) -> str:
         """Обработчик команд звездочёта."""
@@ -413,6 +413,9 @@ class CStarGazer(basis.CBasis):
                 delta: dtime.timedelta = newyear - today
                 # rint(delta.days + 1)
                 answer = f"До Нового года осталось {delta.days+1} дней."
+            # elif word_list[0] in COMMANDS[MONTH_GROUP]:
+
+            #    answer = self.print_month()
             else:
 
                 answer = self.calc_difference(word_list)

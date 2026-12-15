@@ -65,7 +65,7 @@ class CTestStarGazer(TestCase):
 
     def test_get_commands(self):
 
-        self.assertIn("пасха, easter", self.stargazer.get_commands(self.config.test_chat))
+        self.assertIn("пасха, пх, easter, ea", self.stargazer.get_commands(self.config.test_chat))
 
 
     def test_get_hint(self):
@@ -80,7 +80,7 @@ class CTestStarGazer(TestCase):
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!кукабарра"))
         self.assertEqual(result, "")
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!календарь"))
-        self.assertIn("пасха, easter", result)
+        self.assertIn("пасха, пх, easter, ea", result)
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!пасха 2025"))
         self.assertIn("20.04.2025", result)
         result = asyncio.run(self.stargazer.stargazer(self.config.test_chat, "!пасха в этом году"))
