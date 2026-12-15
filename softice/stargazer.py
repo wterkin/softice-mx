@@ -218,37 +218,47 @@ class CStarGazer(basis.CBasis):
         answer_part: str
         answer: str = ""
         difference: dtime.timedelta
-
+        target_date: dtime.date = None 
+        print(pcommands)
+        print(len(pcommands))
         if len(pcommands) > 1:
 
-            target_date: dtime.date = dt.strptime(pcommands[1], RUSSIAN_DATE_FORMAT).date()
-            now_date: dtime.date = dt.now().date()
-            if target_date>now_date:
+            try:
+                
+                target_date = dt.strptime(pcommands[1], RUSSIAN_DATE_FORMAT).date()
+            except ValueError as e:            
 
-                difference = target_date - now_date
-                answer_part = "До указанной даты осталось"
-            else:
+                answer = f"Плохой формат даты: {pcommands[1]}"
+                print(answer)
+            if target_date:    
 
-                difference = now_date - target_date
-                answer_part = "C указанной даты прошло"
+                now_date: dtime.date = dt.now().date()
+                if target_date>now_date:
 
-            if pcommands[0] in COMMANDS[YEARS_GROUP]:
+                    difference = target_date - now_date
+                    answer_part = "До указанной даты осталось"
+                else:
 
-                answer = f"{answer_part} {self.get_diff_in_years(difference): } лет"
-            if pcommands[0] in COMMANDS[DAYS_GROUP]:
+                    difference = now_date - target_date
+                    answer_part = "C указанной даты прошло"
 
-                answer = f"{answer_part} {int(difference.total_seconds() / SECONDS_IN_DAY): } дней"
-            if pcommands[0] in COMMANDS[HOURS_GROUP]:
+                if pcommands[0] in COMMANDS[YEARS_GROUP]:
 
-                answer = (f"{answer_part} {int(difference.total_seconds() / SECONDS_IN_HOUR): }"
-                           " часов")
-            if pcommands[0] in COMMANDS[MINUTES_GROUP]:
+                    answer = f"{answer_part} {self.get_diff_in_years(difference): } лет"
+                if pcommands[0] in COMMANDS[DAYS_GROUP]:
 
-                answer = (f"{answer_part} {int(difference.total_seconds() / SECONDS_IN_MINUTE): }"
-                          " минут")
-            if pcommands[0] in COMMANDS[SECONDS_GROUP]:
+                    answer = f"{answer_part} {int(difference.total_seconds() / SECONDS_IN_DAY): } дней"
+                if pcommands[0] in COMMANDS[HOURS_GROUP]:
 
-                answer = f"{answer_part} {difference.total_seconds(): } секунд"
+                    answer = (f"{answer_part} {int(difference.total_seconds() / SECONDS_IN_HOUR): }"
+                               " часов")
+                if pcommands[0] in COMMANDS[MINUTES_GROUP]:
+
+                    answer = (f"{answer_part} {int(difference.total_seconds() / SECONDS_IN_MINUTE): }"
+                               " минут")
+                if pcommands[0] in COMMANDS[SECONDS_GROUP]:
+
+                    answer = f"{answer_part} {difference.total_seconds(): } секунд"
         else:
 
             answer = "А дата где?"
