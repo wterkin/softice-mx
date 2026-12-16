@@ -2,7 +2,7 @@
 # @author: Andrey Pakhomenkov pakhomenkov dog mail.ru
 """Модуль звездочёта."""
 
-# import subprocess as sub
+import subprocess as sub
 import datetime as dtime
 from datetime import datetime as dt
 import locale
@@ -24,7 +24,7 @@ DAYS_GROUP: int = 6
 HOURS_GROUP: int = 7
 MINUTES_GROUP: int = 8
 SECONDS_GROUP: int = 9
-MONTH_GROUP: int = 10
+# MONTH_GROUP: int = 10
 HINT_GROUP: int = 11
 
 COMMANDS: tuple = (("пасха", "пх", "easter", "ea"),
@@ -37,8 +37,8 @@ COMMANDS: tuple = (("пасха", "пх", "easter", "ea"),
                    ("часов", "hours", "чс", "hr"),
                    ("минут", "minutes", "мин", "min"),
                    ("секунд", "seconds", "сек", "sec"),
-                   # ("месяц", "мц", "month", "mt"),
-                   ("календарь", "calendar", "кл", "cl")
+                   ("месяц", "мц", "month", "mt")
+                   # ("календарь", "calendar", "кл", "cl")
                   )
 
 DESCRIPTIONS: tuple = ((f"{', '.join(COMMANDS[EASTER_GROUP])} [год] - "
@@ -62,12 +62,12 @@ DESCRIPTIONS: tuple = ((f"{', '.join(COMMANDS[EASTER_GROUP])} [год] - "
                          " получить разницу между указанной датой и текущей в минутах"),
                        (f"{', '.join(COMMANDS[SECONDS_GROUP])} -"
                          " получить разницу между указанной датой и текущей в секундах")
+                       #(f"{', '.join(COMMANDS[MONTH_GROUP])} -"
+                       #  " получить календарь на текущий месяц")
                       )
 
-# HINTS: tuple = ("календарь", "кл", "calendar", "cl")
 UNIT_ID = "stargazer"
 RUSSIAN_DATE_FORMAT = "%d.%m.%Y"
-#RUSSIAN_DATETIME_SPECIAL_FORMAT = "Сегодня %d.%m.%Y года, %H:%M:%S по Москве. "
 RUSSIAN_DATETIME_FORMAT = "%d.%m.%Y, %H:%M:%S"
 STARGAZER_FOLDER: str = "stargazer/"
 LOW_MARGIN: int = 1899
@@ -119,7 +119,6 @@ def calculate_easter(pyear):
 
 def calculate_year_from_bc(d: dt.date) -> int:
     """Вычисляет год от сотворения мира (византийская эра, новолетие 1 сентября).
-
     Правило:
       январь - август:  AM = год + 5508
       сентябрь - декабрь: AM = год + 5509
@@ -301,9 +300,8 @@ class CStarGazer(basis.CBasis):
     # pylint: disable=pointless-string-statement
     """
     def print_month(self):
-        на вдс нет программы cal!
         ""Выводит календарь на текущий месяц, используя команду cal линукса.""
-
+        ""на vds команда cal всегда выводит календарь, начиная неделю с воскресенья""
         now_date: dt.date = dtime.date.today() # dtime.date.today()
         this_day: str = str(now_date.day)
         result = sub.run(["cal","-mv"], stdout=sub.PIPE, check=False)
@@ -335,7 +333,6 @@ class CStarGazer(basis.CBasis):
                     lines[lindex+1] = " ".join(days)
         return "\n".join(lines)
     """
-
     async def stargazer(self, proom_name: str, pmessage_text: str) -> str:
         """Обработчик команд звездочёта."""
 
@@ -349,8 +346,6 @@ class CStarGazer(basis.CBasis):
         year: int
         now_date: dtime.date = dtime.date.today()
         today: str
-        # rint(f"*** Stargazer ** sg ** {word_list=}")
-        # rint(f"*** Stargazer ** sg ** {COMMANDS[DAY_GROUP]=}")
 
         if self.can_process_command(proom_name, pmessage_text):
 
@@ -387,15 +382,12 @@ class CStarGazer(basis.CBasis):
             elif word_list[0] in COMMANDS[DAY_GROUP]:
 
                 today = f"{now_date.day:02}/{now_date.month:02}"
-                # print(f"*** Stargazer ** sg ** {today=}")
                 jul_greg_delta = dtime.timedelta(days=JUL_GREG_CALENDAR_DIFF)
                 jul_now_date: dtime.date = now_date - jul_greg_delta
-                # print(f"*** Stargazer ** sg ** {jul_now_date=}")
                 answer = "Сегодня " + now_date.strftime("%d %B %Y") + \
                          " г., по старому стилю " + jul_now_date.strftime("%d %B %Y") + " г. "
                 answer += await self.search_in_calendar(CHURCH_CALENDAR, today)
                 answer += " " + self.additional_info(now_date)
-                # print(f"*** Stargazer ** sg ** {answer=}")
             elif word_list[0] in COMMANDS[NOW_GROUP]:
 
                 gregorian_date: dtime.date = dtime.datetime.now()
@@ -411,7 +403,6 @@ class CStarGazer(basis.CBasis):
                 today: dtime.date = dtime.date.today()
                 newyear: dtime.date = dtime.date(today.year, 12, 31)
                 delta: dtime.timedelta = newyear - today
-                # rint(delta.days + 1)
                 answer = f"До Нового года осталось {delta.days+1} дней."
             # elif word_list[0] in COMMANDS[MONTH_GROUP]:
 
@@ -419,7 +410,6 @@ class CStarGazer(basis.CBasis):
             else:
 
                 answer = self.calc_difference(word_list)
-                # rint("***********************", answer)
         if answer:
 
             print(f"Stargazer answers: {answer[:basis.OUT_MSG_LOG_LEN]}")

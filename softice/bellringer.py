@@ -25,6 +25,8 @@ DESCRIPTIONS: tuple = ( (f"{', '.join(COMMANDS[RING_GROUP])} :"
 
 UNIT_ID: str = "bellringer"
 
+# ToDo: задавать вместе с командой фразу, произносимую ботом.
+
 class CBellRinger(basis.CBasis):
     """Класс звонаря."""
 
@@ -64,17 +66,20 @@ class CBellRinger(basis.CBasis):
             elif word_list[0] in COMMANDS[RING_GROUP]:
 
                 player_list = await self.get_active_user_list(proom_id)
-                # rint(f"BR *** br {player_list=}")
                 for player in player_list:
 
-                    # rint(f"BR *** br {player=}")
-                    #print(f"BR *** br {player.fsilence=}")
                     if not player[1]:
 
                         players.append(player[0])
                 if players:
 
-                    answer = ", ".join(players) + " Подъём, банда! "
+                    answer = ", ".join(players) + " "
+                if len(word_list) > 1:
+
+                    answer += " ".join(word_list[1:])
+                else:
+
+                    answer += " Подъём, банда! "
             elif word_list[0] in COMMANDS[QUIET_GROUP]:
 
                 # *** Отключаем товарищу звон
@@ -140,18 +145,13 @@ class CBellRinger(basis.CBasis):
            активны в течении последней недели"""
         result: list = []
         base = self.statistic.database
-        # week_date = dt.now() - dtime.timedelta(days=7)
         room_id = await self.statistic.get_room_id(pmx_room_id)
         if room_id != statistic.ERROR_CODE:
 
             # rint(f" BellRinger *** gaul *** {room_id=} ")
-            # sel = base.query_data(db.CStat.userid, db.CUser.fname)
-            # sel = base.query_data(db.CUser.fusername)
             sel = base.query_data(db.CUser.fusername, db.CStat.silence)
             sel = sel.join(db.CStat)
             sel = sel.where(db.CStat.roomid==room_id)
-            # sel = sel.where(db.CStat.userid==db.CUser.id)
-            # sel = sel.where(db.CStat.silence is False)
             sess = await base.get_session()
             async with sess() as session:
 
